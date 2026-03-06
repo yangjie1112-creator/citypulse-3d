@@ -1,0 +1,1763 @@
+/* ============================================================
+   Controls Hint — Auto-fade instruction badge
+   ============================================================ */
+
+.controls-hint {
+  position: fixed;
+  bottom: 90px;
+  right: 24px;
+  z-index: 99;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.75);
+  letter-spacing: 0.3px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  pointer-events: none;
+}
+
+.controls-hint.hint--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.controls-hint.hint--fade {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+/* ============================================================
+   Loading Screen
+   ============================================================ */
+
+#loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 99999999;
+  background: #0b0b0f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.5s ease;
+}
+
+#loading-screen.loading--fade {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.loading-spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid rgba(255, 255, 255, 0.1);
+  border-top-color: #a78bfa;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.7);
+  animation: pulse-loading 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-loading {
+  0%, 100% { opacity: 0.5; }
+  50%      { opacity: 1; }
+}
+
+/* ============================================================
+   User Profile Card — Glassmorphism Pill (top-right)
+   ============================================================ */
+
+#user-profile-card {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 20px 8px 8px;
+  border-radius: 50px;
+
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(10px) saturate(1.4);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+
+  animation: fadeIn 0.6s 0.5s ease both;
+  cursor: default;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.upc-avatar {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 0 12px rgba(255, 159, 64, 0.4);
+}
+
+.upc-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.upc-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.upc-location {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.55);
+  letter-spacing: 0.3px;
+}
+
+@media (max-width: 520px) {
+  #user-profile-card {
+    top: 12px;
+    right: 12px;
+    padding: 6px 14px 6px 6px;
+  }
+
+  .upc-avatar {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* ============================================================
+   Welcome Side-Panel — Slide-in Glassmorphism Card
+   ============================================================ */
+
+#welcome-side-panel {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 999999;
+  max-width: 350px;
+  width: 90vw;
+  padding: 28px 24px;
+  border-radius: 22px;
+
+  background: rgba(15, 15, 26, 0.72);
+  backdrop-filter: blur(24px) saturate(1.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 16px 60px rgba(0, 0, 0, 0.55);
+
+  color: #e4e4e7;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  animation: slideInRight 0.6s ease-out both;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(120%); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+#welcome-side-panel.hidden-panel {
+  opacity: 0;
+  transform: translateX(120%);
+}
+
+.wsp-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wsp-section h2,
+.wsp-section h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #f7f7fb;
+  line-height: 1.3;
+}
+
+.wsp-section h3 {
+  color: #a5f3fc;
+}
+
+.wsp-about {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: rgba(244, 244, 248, 0.85);
+}
+
+.wsp-functions {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.wsp-divider {
+  height: 1px;
+  margin: 18px 0;
+  background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.25), rgba(255,255,255,0));
+}
+
+.wsp-btn {
+  align-self: flex-start;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: none;
+  font-weight: 700;
+  font-size: 0.88rem;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  background: linear-gradient(120deg, #a78bfa, #38bdf8);
+  color: #0f1117;
+  box-shadow: 0 8px 24px rgba(56, 189, 248, 0.35);
+}
+
+.wsp-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(56, 189, 248, 0.45);
+}
+
+.wsp-btn--secondary {
+  background: transparent;
+  color: #f9fafb;
+  border: 1px solid rgba(165, 243, 252, 0.45);
+  box-shadow: none;
+}
+
+.wsp-btn--secondary:hover {
+  background: rgba(165, 243, 252, 0.1);
+  color: #a5f3fc;
+}
+
+@media (max-width: 520px) {
+  #welcome-side-panel {
+    top: 12px;
+    right: 12px;
+    max-width: calc(100vw - 24px);
+    padding: 22px 18px;
+  }
+}
+
+/* ============================================================
+   Nadi Kota — 2D Leaflet Map Styles
+   Circular avatar markers, online indicators & glass popups
+   ============================================================ */
+
+/* ---------- Map Container ---------- */
+#nadi-map {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;               /* sits above the 3D scene */
+  display: none;             /* hidden by default; toggled via JS */
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+#nadi-map.visible {
+  display: block;
+  opacity: 1;
+}
+
+/* ---------- Map-Toggle Button (bottom-right) ---------- */
+.btn-map-toggle {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  z-index: 50;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 22px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.5px;
+
+  background: rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  animation: fadeInUp 0.6s 0.8s ease both;
+}
+
+.btn-map-toggle:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(52, 211, 153, 0.55);
+  box-shadow: 0 0 20px rgba(52, 211, 153, 0.25);
+  transform: translateY(-2px) scale(1.03);
+}
+
+.btn-map-toggle:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.btn-map-toggle .map-icon {
+  font-size: 1.1rem;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Custom Avatar Marker ---------- */
+.avatar-marker {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: visible;          /* allow the online dot to overflow */
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.35));
+  transition: transform 0.25s ease, filter 0.25s ease;
+  cursor: pointer;
+}
+
+.avatar-marker:hover {
+  transform: scale(1.18);
+  filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.5));
+}
+
+.avatar-marker__img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  object-fit: cover;
+  background: linear-gradient(135deg, #a78bfa, #38bdf8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  line-height: 1;
+  user-select: none;
+}
+
+/* Green "online" indicator dot */
+.avatar-marker__online {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #22c55e;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.6);
+  animation: pulse-dot 2s infinite ease-in-out;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 4px rgba(34, 197, 94, 0.5); }
+  50%      { box-shadow: 0 0 12px rgba(34, 197, 94, 0.85); }
+}
+
+/* ---------- Glassmorphism Leaflet Popup ---------- */
+.leaflet-popup-content-wrapper {
+  background: rgba(15, 15, 26, 0.72) !important;
+  backdrop-filter: blur(20px) saturate(1.5) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.5) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5) !important;
+  color: #e4e4e7 !important;
+  padding: 0 !important;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+  padding: 16px 20px !important;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+  font-size: 0.88rem !important;
+  line-height: 1.5 !important;
+}
+
+.leaflet-popup-tip {
+  background: rgba(15, 15, 26, 0.72) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.leaflet-popup-close-button {
+  color: rgba(255, 255, 255, 0.45) !important;
+  font-size: 20px !important;
+  top: 8px !important;
+  right: 10px !important;
+  transition: color 0.2s ease !important;
+}
+
+.leaflet-popup-close-button:hover {
+  color: #fff !important;
+}
+
+/* Popup inner card layout */
+.popup-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.popup-card__avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #a78bfa, #38bdf8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+  box-shadow: 0 0 10px rgba(167, 139, 250, 0.3);
+}
+
+.popup-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.popup-card__name {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: #f4f4f5;
+}
+
+.popup-card__role {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.5);
+  letter-spacing: 0.3px;
+}
+
+.popup-card__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #22c55e;
+}
+
+.popup-card__status::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.6);
+}
+
+/* ---------- Leaflet zoom controls — match glassmorphism ---------- */
+.leaflet-control-zoom a {
+  background: rgba(15, 15, 26, 0.65) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  color: #e4e4e7 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  transition: background 0.2s ease !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background: rgba(255, 255, 255, 0.15) !important;
+}
+
+/* ---------- Attribution — subtle ---------- */
+.leaflet-control-attribution {
+  background: rgba(0, 0, 0, 0.35) !important;
+  color: rgba(255, 255, 255, 0.4) !important;
+  font-size: 0.6rem !important;
+  backdrop-filter: blur(6px) !important;
+}
+
+.leaflet-control-attribution a {
+  color: rgba(255, 255, 255, 0.5) !important;
+}
+
+/* ---------- Incident / Report Markers ---------- */
+.incident-marker {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  line-height: 1;
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.3),
+    0 0 0 3px rgba(255, 255, 255, 0.15);
+  animation: incident-drop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.incident-marker:hover {
+  transform: scale(1.15);
+}
+
+/* colour ring per type */
+.incident-marker--flood {
+  box-shadow:
+    0 3px 10px rgba(59, 130, 246, 0.4),
+    0 0 0 3px rgba(59, 130, 246, 0.35);
+}
+
+.incident-marker--traffic {
+  box-shadow:
+    0 3px 10px rgba(250, 204, 21, 0.4),
+    0 0 0 3px rgba(250, 204, 21, 0.35);
+}
+
+.incident-marker--idea {
+  box-shadow:
+    0 3px 10px rgba(56, 189, 248, 0.4),
+    0 0 0 3px rgba(56, 189, 248, 0.35);
+}
+
+@keyframes incident-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-30px) scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Incident popup label */
+.incident-popup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+.incident-popup__emoji {
+  font-size: 1.3rem;
+}
+
+.incident-popup__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.incident-popup__title {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #f4f4f5;
+}
+
+.incident-popup__time {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* ============================================================
+   Bottom Navigation Bar — Sleek Horizontal Dock
+   ============================================================ */
+
+.bottom-nav {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: visible;
+  animation: navSlideUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+}
+
+@keyframes navSlideUp {
+  from { opacity: 0; transform: translateX(-50%) translateY(30px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* Main button row */
+.bottom-nav__items {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 18px;
+  overflow: visible;
+
+  background: rgba(15, 15, 26, 0.65);
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 6px 28px rgba(0, 0, 0, 0.5),
+    inset 0 0 40px rgba(255, 255, 255, 0.02);
+}
+
+/* Individual nav button */
+.nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  position: relative;
+}
+
+.nav-btn__icon {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.nav-btn__label {
+  white-space: nowrap;
+}
+
+.nav-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.15);
+  transform: translateY(-2px);
+}
+
+.nav-btn:active {
+  transform: translateY(0) scale(0.96);
+}
+
+/* Active / pressed state */
+.nav-btn--active,
+.nav-btn--active:hover {
+  background: rgba(167, 139, 250, 0.18);
+  color: #fff;
+  border-color: rgba(167, 139, 250, 0.4);
+  box-shadow: 0 0 14px rgba(167, 139, 250, 0.2);
+}
+
+/* Colour accents per button */
+.nav-btn--report:hover { border-color: rgba(239, 68, 68, 0.4); box-shadow: 0 0 12px rgba(239, 68, 68, 0.15); }
+.nav-btn--weather:hover { border-color: rgba(250, 204, 21, 0.4); box-shadow: 0 0 12px rgba(250, 204, 21, 0.15); }
+.nav-btn--idea:hover { border-color: rgba(56, 189, 248, 0.4); box-shadow: 0 0 12px rgba(56, 189, 248, 0.15); }
+
+/* ---------- Nav categories + anchored sub-menus ---------- */
+.nav-category {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.nav-submenu {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  z-index: 99999;
+
+  background: rgba(15, 15, 26, 0.82);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+
+.nav-submenu.is-visible {
+  display: flex;
+}
+
+.nav-sub-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e4e4e7;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nav-sub-icon {
+  font-size: 1rem;
+}
+
+.nav-sub-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.nav-sub-btn:active {
+  transform: translateY(0) scale(0.96);
+}
+
+.nav-sub-btn--flood:hover {
+  border-color: rgba(59, 130, 246, 0.5);
+  box-shadow: 0 0 14px rgba(59, 130, 246, 0.2);
+}
+
+.nav-sub-btn--traffic:hover {
+  border-color: rgba(250, 204, 21, 0.5);
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.2);
+}
+
+/* ---------- Weather sub-button hover accents ---------- */
+.nav-sub-btn--sunny:hover {
+  border-color: rgba(250, 204, 21, 0.55);
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.25);
+}
+
+.nav-sub-btn--clear:hover {
+  border-color: rgba(167, 139, 250, 0.55);
+  box-shadow: 0 0 14px rgba(167, 139, 250, 0.25);
+}
+
+.nav-sub-btn--cloudy:hover {
+  border-color: rgba(148, 163, 184, 0.55);
+  box-shadow: 0 0 14px rgba(148, 163, 184, 0.25);
+}
+
+.nav-sub-btn--windy:hover {
+  border-color: rgba(94, 234, 212, 0.55);
+  box-shadow: 0 0 14px rgba(94, 234, 212, 0.25);
+}
+
+.nav-sub-btn--rain:hover {
+  border-color: rgba(96, 165, 250, 0.55);
+  box-shadow: 0 0 14px rgba(96, 165, 250, 0.25);
+}
+
+.nav-sub-btn--storm:hover {
+  border-color: rgba(168, 85, 247, 0.55);
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.25);
+}
+
+/* ---------- Weather Marker (map pin) ---------- */
+.weather-marker {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  line-height: 1;
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.3),
+    0 0 0 3px rgba(255, 255, 255, 0.15);
+  animation: incident-drop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.weather-marker:hover {
+  transform: scale(1.15);
+}
+
+.weather-marker--sunny {
+  box-shadow:
+    0 3px 10px rgba(250, 204, 21, 0.45),
+    0 0 0 3px rgba(250, 204, 21, 0.35);
+}
+
+.weather-marker--clear {
+  box-shadow:
+    0 3px 10px rgba(167, 139, 250, 0.45),
+    0 0 0 3px rgba(167, 139, 250, 0.35);
+}
+
+.weather-marker--cloudy {
+  box-shadow:
+    0 3px 10px rgba(148, 163, 184, 0.45),
+    0 0 0 3px rgba(148, 163, 184, 0.35);
+}
+
+.weather-marker--windy {
+  box-shadow:
+    0 3px 10px rgba(94, 234, 212, 0.45),
+    0 0 0 3px rgba(94, 234, 212, 0.35);
+}
+
+.weather-marker--rain {
+  box-shadow:
+    0 3px 10px rgba(96, 165, 250, 0.45),
+    0 0 0 3px rgba(96, 165, 250, 0.35);
+}
+
+.weather-marker--storm {
+  box-shadow:
+    0 3px 10px rgba(168, 85, 247, 0.45),
+    0 0 0 3px rgba(168, 85, 247, 0.35);
+}
+
+/* ---------- Weather Advice Toast (top-center) ---------- */
+.weather-toast {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 28px;
+  max-width: 520px;
+  width: max-content;
+
+  background: rgba(15, 15, 26, 0.72);
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  box-shadow:
+    0 10px 40px rgba(0, 0, 0, 0.5),
+    inset 0 0 60px rgba(255, 255, 255, 0.02);
+
+  color: #e4e4e7;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.4;
+
+  /* hidden by default — slides down when shown */
+  transform: translateX(-50%) translateY(-120%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.4s ease;
+}
+
+/* green left accent bar */
+.weather-toast::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12%;
+  height: 76%;
+  width: 4px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #34d399, #38bdf8);
+}
+
+.weather-toast--visible {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.weather-toast__icon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.weather-toast__msg {
+  flex: 1;
+}
+
+/* ---------- Player "You Are Here" Pin ---------- */
+.player-pin {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.player-pin__dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
+  z-index: 2;
+}
+
+.player-pin__pulse {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(239, 68, 68, 0.25);
+  animation: player-pulse 2s ease-in-out infinite;
+  z-index: 1;
+}
+
+@keyframes player-pulse {
+  0%, 100% { transform: scale(0.7); opacity: 0.8; }
+  50%      { transform: scale(1.3); opacity: 0; }
+}
+
+/* ---------- Community button hover accent ---------- */
+.nav-btn--community:hover {
+  border-color: rgba(52, 211, 153, 0.4);
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.15);
+}
+
+/* ---------- City Watch button hover accent ---------- */
+.nav-btn--watch:hover {
+  border-color: rgba(244, 114, 182, 0.4);
+  box-shadow: 0 0 12px rgba(244, 114, 182, 0.15);
+}
+
+/* ---------- Quick Tag Buttons (City Watch modal) ---------- */
+.quick-tags {
+  margin-top: 14px;
+}
+
+.quick-tags__title {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  margin-bottom: 8px;
+}
+
+.quick-tags__title--fix {
+  color: rgba(251, 146, 60, 0.85);
+}
+
+.quick-tags__title--praise {
+  color: rgba(52, 211, 153, 0.85);
+}
+
+.quick-tags__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.qtag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid;
+}
+
+/* Needs Fixing tags — warm red/orange tint */
+.qtag--fix {
+  color: #fbbf24;
+  background: rgba(251, 146, 60, 0.12);
+  border-color: rgba(251, 146, 60, 0.3);
+}
+
+.qtag--fix:hover {
+  background: rgba(251, 146, 60, 0.25);
+  border-color: rgba(251, 146, 60, 0.55);
+  box-shadow: 0 0 10px rgba(251, 146, 60, 0.2);
+  transform: translateY(-1px);
+}
+
+.qtag--fix.qtag--selected {
+  background: rgba(251, 146, 60, 0.3);
+  border-color: rgba(251, 146, 60, 0.6);
+  box-shadow: 0 0 12px rgba(251, 146, 60, 0.25);
+}
+
+/* Traffic Congestion tags — amber/yellow tint */
+.qtag--traffic {
+  color: #facc15;
+  background: rgba(250, 204, 21, 0.1);
+  border-color: rgba(250, 204, 21, 0.3);
+}
+
+.qtag--traffic:hover {
+  background: rgba(250, 204, 21, 0.22);
+  border-color: rgba(250, 204, 21, 0.55);
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.2);
+  transform: translateY(-1px);
+}
+
+.qtag--traffic.qtag--selected {
+  background: rgba(250, 204, 21, 0.28);
+  border-color: rgba(250, 204, 21, 0.6);
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.25);
+}
+
+/* ---------- Traffic Congestion Map Marker ---------- */
+.traffic-report-marker {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  line-height: 1;
+  background: linear-gradient(135deg, #facc15, #f59e0b);
+  box-shadow:
+    0 3px 12px rgba(250, 204, 21, 0.45),
+    0 0 0 3px rgba(245, 158, 11, 0.3);
+  animation: incident-drop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.traffic-report-marker:hover {
+  transform: scale(1.18);
+}
+
+/* City Praise tags — cool green tint */
+.qtag--praise {
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.12);
+  border-color: rgba(52, 211, 153, 0.3);
+}
+
+.qtag--praise:hover {
+  background: rgba(52, 211, 153, 0.25);
+  border-color: rgba(52, 211, 153, 0.55);
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.2);
+  transform: translateY(-1px);
+}
+
+.qtag--praise.qtag--selected {
+  background: rgba(52, 211, 153, 0.3);
+  border-color: rgba(52, 211, 153, 0.6);
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.25);
+}
+
+/* ---------- City Watch Map Markers ---------- */
+.citywatch-marker {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  line-height: 1;
+  animation: incident-drop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.citywatch-marker:hover {
+  transform: scale(1.18);
+}
+
+.citywatch-marker--fix {
+  background: linear-gradient(135deg, #fb923c, #ef4444);
+  box-shadow:
+    0 3px 12px rgba(251, 146, 60, 0.45),
+    0 0 0 3px rgba(251, 146, 60, 0.3);
+}
+
+.citywatch-marker--praise {
+  background: linear-gradient(135deg, #34d399, #a78bfa);
+  box-shadow:
+    0 3px 12px rgba(52, 211, 153, 0.45),
+    0 0 0 3px rgba(167, 139, 250, 0.3);
+}
+
+/* Community sub-button hover accents */
+.nav-sub-btn--carpool:hover {
+  border-color: rgba(59, 130, 246, 0.55);
+  box-shadow: 0 0 14px rgba(59, 130, 246, 0.25);
+}
+
+.nav-sub-btn--rate:hover {
+  border-color: rgba(250, 204, 21, 0.55);
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.25);
+}
+
+.nav-sub-btn--transport:hover {
+  border-color: rgba(52, 211, 153, 0.55);
+  box-shadow: 0 0 14px rgba(52, 211, 153, 0.25);
+}
+
+/* ---------- Responsive tweaks (4-button dock) ---------- */
+@media (max-width: 520px) {
+  .bottom-nav__items {
+    padding: 6px 8px;
+    gap: 3px;
+  }
+  .nav-btn {
+    padding: 6px 10px;
+    font-size: 0.6rem;
+  }
+  .nav-btn__icon {
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .bottom-nav__items {
+    padding: 5px 6px;
+    gap: 2px;
+  }
+  .nav-btn {
+    padding: 5px 8px;
+    font-size: 0.56rem;
+  }
+  .nav-btn__icon {
+    font-size: 0.9rem;
+  }
+}
+
+/* ============================================================
+   Suggestion Modal — Dark Glassmorphism
+   ============================================================ */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.modal-overlay.modal--visible {
+  opacity: 1;
+}
+
+.modal-box {
+  width: 440px;
+  max-width: 92vw;
+  padding: 32px 30px 26px;
+  border-radius: 22px;
+
+  background: rgba(18, 18, 30, 0.78);
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 16px 60px rgba(0, 0, 0, 0.55),
+    inset 0 0 80px rgba(255, 255, 255, 0.02);
+
+  transform: translateY(24px) scale(0.96);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.35s ease;
+  opacity: 0;
+}
+
+.modal--visible .modal-box {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.modal-box__title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+  background: linear-gradient(135deg, #a78bfa, #38bdf8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.modal-box__desc {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 18px;
+  line-height: 1.5;
+}
+
+.modal-box__textarea {
+  width: 100%;
+  padding: 14px 16px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: #e4e4e7;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  resize: vertical;
+  min-height: 100px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.modal-box__textarea::placeholder {
+  color: rgba(255, 255, 255, 0.25);
+}
+
+.modal-box__textarea:focus {
+  border-color: rgba(167, 139, 250, 0.5);
+  box-shadow: 0 0 16px rgba(167, 139, 250, 0.15);
+}
+
+.modal-box__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.modal-btn {
+  padding: 11px 22px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.modal-btn--cancel {
+  color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.modal-btn--cancel:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.modal-btn--submit {
+  color: #fff;
+  background: linear-gradient(135deg, rgba(167, 139, 250, 0.4), rgba(56, 189, 248, 0.4));
+  border-color: rgba(167, 139, 250, 0.4);
+}
+
+.modal-btn--submit:hover {
+  background: linear-gradient(135deg, rgba(167, 139, 250, 0.6), rgba(56, 189, 248, 0.6));
+  box-shadow: 0 0 20px rgba(167, 139, 250, 0.25);
+  transform: translateY(-1px);
+}
+
+.modal-btn--submit:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* ---------- Transit Map Marker ---------- */
+.transit-marker {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #818cf8, #38bdf8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  line-height: 1;
+  box-shadow:
+    0 3px 12px rgba(129, 140, 248, 0.45),
+    0 0 0 3px rgba(129, 140, 248, 0.3);
+  animation: incident-drop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.transit-marker:hover {
+  transform: scale(1.18);
+}
+
+/* ---------- Transport Modal Info Badges ---------- */
+.transport-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.transport-info__badge {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  border-radius: 8px;
+  color: #fff;
+}
+
+.transport-info__badge--t504 {
+  background: rgba(239, 68, 68, 0.35);
+  border: 1px solid rgba(239, 68, 68, 0.5);
+}
+.transport-info__badge--t505 {
+  background: rgba(52, 211, 153, 0.35);
+  border: 1px solid rgba(52, 211, 153, 0.5);
+}
+.transport-info__badge--t521 {
+  background: rgba(250, 204, 21, 0.35);
+  border: 1px solid rgba(250, 204, 21, 0.5);
+}
+.transport-info__badge--t530 {
+  background: rgba(129, 140, 248, 0.35);
+  border: 1px solid rgba(129, 140, 248, 0.5);
+}
+
+.transport-info__text {
+  flex: 1;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.4);
+  line-height: 1.4;
+}
+
+/* ---------- Carpool Modal Form Elements ---------- */
+.carpool-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.55);
+  letter-spacing: 0.4px;
+  margin-bottom: 6px;
+  margin-top: 14px;
+}
+
+.carpool-select,
+.carpool-input {
+  width: 100%;
+  padding: 12px 16px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: #e4e4e7;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.carpool-select:focus,
+.carpool-input:focus {
+  border-color: rgba(52, 211, 153, 0.5);
+  box-shadow: 0 0 16px rgba(52, 211, 153, 0.15);
+}
+
+.carpool-input::placeholder {
+  color: rgba(255, 255, 255, 0.25);
+}
+
+/* Custom dropdown arrow for the select */
+.carpool-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='rgba(255,255,255,0.4)' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+.carpool-select option {
+  background: #1a1a2e;
+  color: #e4e4e7;
+}
+
+/* ---------- Carpool Map Marker ---------- */
+.carpool-marker {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #34d399, #38bdf8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  line-height: 1;
+  box-shadow:
+    0 3px 12px rgba(52, 211, 153, 0.45),
+    0 0 0 3px rgba(52, 211, 153, 0.3);
+  animation: incident-drop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.carpool-marker:hover {
+  transform: scale(1.18);
+}
+
+/* ---------- Heatmap Toggle Button ---------- */
+.btn-heatmap-toggle {
+  position: fixed;
+  top: 90px;
+  right: 28px;
+  z-index: 50;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 11px 20px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.4px;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  background: rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+
+.btn-heatmap-toggle:hover {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.5);
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.25);
+  transform: translateY(-2px) scale(1.03);
+}
+
+.btn-heatmap-toggle:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.btn-heatmap-toggle--active {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(239, 68, 68, 0.55);
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.3);
+}
+
+/* ============================================================
+   Live Community Megaphone — Top bar with cycling messages
+   ============================================================ */
+#community-ticker-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 36px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  overflow: hidden;
+  background: rgba(11, 11, 15, 0.72);
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+.ticker-label {
+  flex-shrink: 0;
+  padding: 0 12px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.12);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  animation: ticker-label-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes ticker-label-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.4; }
+}
+
+#ticker-text {
+  flex: 1;
+  padding: 0 16px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: rgba(228, 228, 231, 0.92);
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+#ticker-text.ticker-visible {
+  opacity: 1;
+}
+
+/* ---------- Facility Label (floating map text) ---------- */
+.facility-dot {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.facility-label {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  text-shadow:
+    0 0 4px rgba(0, 0, 0, 0.95),
+    0 0 8px rgba(0, 0, 0, 0.7),
+    1px 1px 2px rgba(0, 0, 0, 0.9),
+   -1px -1px 2px rgba(0, 0, 0, 0.9);
+}
+
+.facility-label::before {
+  display: none !important;   /* remove Leaflet's default tooltip arrow */
+}
+
+/* ============================================================
+   AI Smart Route Planner — Floating Glassmorphism Panel
+   ============================================================ */
+
+#route-planner-panel {
+  position: fixed;
+  top: 280px;                        /* below camera panel + AI Route btn */
+  left: 16px;
+  z-index: 10;
+  width: 280px;
+  padding: 20px 18px 18px;
+  border-radius: 18px;
+
+  background: rgba(15, 15, 26, 0.72);
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 12px 48px rgba(0, 0, 0, 0.55),
+    inset 0 0 60px rgba(255, 255, 255, 0.02);
+
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: #e4e4e7;
+
+  display: none;                     /* toggled open by button */
+  animation: rpSlideIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes rpSlideIn {
+  from { opacity: 0; transform: translateX(-40px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.rp-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+  background: linear-gradient(135deg, #a78bfa, #38bdf8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.rp-label {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+  margin-bottom: 4px;
+}
+
+.rp-input {
+  width: 100%;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  color: #e4e4e7;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  outline: none;
+  margin-bottom: 10px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rp-input:focus {
+  border-color: rgba(167, 139, 250, 0.5);
+  box-shadow: 0 0 12px rgba(167, 139, 250, 0.15);
+}
+
+/* Mode buttons row */
+.rp-modes {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0 14px;
+}
+
+.rp-mode-btn {
+  flex: 1;
+  padding: 9px 0;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.rp-mode-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.rp-mode-btn:active {
+  transform: translateY(0) scale(0.96);
+}
+
+.rp-mode-btn--active {
+  background: rgba(167, 139, 250, 0.22);
+  border-color: rgba(167, 139, 250, 0.55);
+  color: #fff;
+  box-shadow: 0 0 14px rgba(167, 139, 250, 0.2);
+}
+
+/* Route results container */
+#route-results {
+  min-height: 0;
+}
+
+/* Individual result card */
+.rp-card {
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  animation: rpCardIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes rpCardIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.rp-card__title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #f4f4f5;
+  margin-bottom: 6px;
+}
+
+.rp-card__detail {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.6);
+  line-height: 1.55;
+  margin-bottom: 4px;
+}
+
+.rp-card__detail:last-child {
+  margin-bottom: 0;
+}
+
+/* Sidewalk thumbnail for Walk mode */
+.rp-card__thumb {
+  width: 100%;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-top: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  opacity: 0.85;
+}
+
+/* Transit status badges */
+.status-good {
+  color: #22c55e;
+  font-weight: 700;
+}
+
+.status-delayed {
+  color: #f59e0b;
+  font-weight: 700;
+}
+
+.status-suspended {
+  color: #ef4444;
+  font-weight: 700;
+}
+
+/* Responsive */
+@media (max-width: 520px) {
+  #route-planner-panel {
+    width: calc(100vw - 32px);
+    top: 80px;
+    left: 16px;
+  }
+}

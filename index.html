@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CityPulse 3D — Urban Metaverse</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- Custom map & avatar styles -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Spline Runtime (full API for object manipulation) -->
+  <script type="importmap">
+    { "imports": { "@splinetool/runtime": "https://unpkg.com/@splinetool/runtime@1.9.82/build/runtime.js" } }
+  </script>
+
+  <!-- ======================== EMBEDDED CSS ======================== -->
+  <style>
+    /* ---------- Reset & Base ---------- */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #0b0b0f;            /* dark theme background */
+      color: #e4e4e7;
+    }
+
+    /* ---------- Full-screen 3D Container ---------- */
+    #scene-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    /* Make the 3D canvas fill its parent */
+    #canvas3d {
+      width: 100%;
+      height: 100%;
+      display: block;
+      outline: none;
+    }
+
+    /* ---------- Glassmorphism Dashboard Overlay ---------- */
+    /* (Moved to bottom-nav in style.css) */
+
+    /* ---------- Toast Notification ---------- */
+    .toast {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      z-index: 100;
+
+      /* glassmorphism card */
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(16px) saturate(1.3);
+      -webkit-backdrop-filter: blur(16px) saturate(1.3);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 16px 24px;
+      max-width: 360px;
+
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #e4e4e7;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+
+      /* slide-in animation */
+      animation: toastIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;         /* non-blocking */
+    }
+
+    /* toast auto-fade */
+    .toast--hide {
+      animation: toastOut 0.5s ease forwards;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(80px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateX(0); }
+      to   { opacity: 0; transform: translateX(80px); }
+    }
+
+    /* Green accent bar on the left of the toast */
+    .toast::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 10%;
+      height: 80%;
+      width: 4px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #34d399, #38bdf8);
+    }
+
+    .toast__icon {
+      margin-right: 6px;
+    }
+
+    /* ---------- Camera-Switch Panel (top-left) ---------- */
+    .camera-panel {
+      position: fixed;
+      top: 24px;
+      left: 24px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: fadeIn 0.6s 0.3s ease both;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .camera-panel__label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.45);
+      padding-left: 4px;
+    }
+
+    .btn-cam {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #e4e4e7;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(14px) saturate(1.3);
+      -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    }
+
+    .btn-cam:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(167, 139, 250, 0.5);
+      box-shadow: 0 0 16px rgba(167, 139, 250, 0.2);
+      transform: translateX(4px);
+    }
+
+    .btn-cam.active {
+      background: rgba(167, 139, 250, 0.18);
+      border-color: rgba(167, 139, 250, 0.6);
+      box-shadow: 0 0 20px rgba(167, 139, 250, 0.25);
+    }
+
+    .btn-cam .cam-icon {
+      font-size: 1rem;
+    }
+
+    /* ---------- AI Route Planner Toggle Button ---------- */
+    .btn-rp-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      margin-top: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #e4e4e7;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.28s ease;
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.15), rgba(56, 189, 248, 0.15));
+      backdrop-filter: blur(16px) saturate(1.4);
+      -webkit-backdrop-filter: blur(16px) saturate(1.4);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.1), inset 0 0 20px rgba(167, 139, 250, 0.05);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-rp-toggle::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.12), rgba(56, 189, 248, 0.12));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .btn-rp-toggle:hover {
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.28), rgba(56, 189, 248, 0.28));
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.25), 0 0 10px rgba(167, 139, 250, 0.15);
+      transform: translateX(4px);
+    }
+
+    .btn-rp-toggle--active {
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.3), rgba(56, 189, 248, 0.3));
+      border-color: rgba(56, 189, 248, 0.6);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.35), 0 0 12px rgba(167, 139, 250, 0.2);
+      color: #fff;
+    }
+
+    .btn-rp-toggle__icon {
+      font-size: 1rem;
+    }
+
+    /* ---------- AI Route Planner — Floating 2D toggle ---------- */
+    .btn-rp-toggle--2d {
+      position: fixed;
+      top: 80px;
+      left: 16px;
+      z-index: 40;
+      display: none;            /* shown only when 2D map is active */
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    /* ---------- Old avatar-overlay: replaced by #user-profile-card in style.css ---------- */
+
+    /* ---------- Responsive tweaks ---------- */
+    @media (max-width: 520px) {
+      .camera-panel {
+        top: 14px;
+        left: 14px;
+      }
+
+      /* old avatar-overlay responsive — removed */
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============ LOADING SCREEN ============ -->
+  <div id="loading-screen">
+    <div class="loading-content">
+      <div class="loading-spinner"></div>
+      <span class="loading-text">Loading</span>
+    </div>
+  </div>
+
+  <!-- ============ WELCOME SIDE-PANEL ============ -->
+  <div id="welcome-side-panel">
+    <div class="wsp-section">
+      <h2>👋 Welcome to CityPulse 3D</h2>
+      <p class="wsp-about">Your immersive, street-level view of our smart city prototype.</p>
+      <p class="wsp-functions">Explore the digital environment and experience urban planning in a real-time Metaverse.</p>
+      <button id="close-welcome-btn" class="wsp-btn">🚶 Enter City</button>
+    </div>
+
+    <div class="wsp-divider"></div>
+
+    <div class="wsp-section">
+      <h3>🌐 Nadi Kota Command Center</h3>
+      <p class="wsp-about">The crowdsourced civic action dashboard for a better tomorrow.</p>
+      <p class="wsp-functions">Monitor live city heatmaps, report critical infrastructure issues, and coordinate community transport.</p>
+      <button id="open-dashboard-btn" class="wsp-btn wsp-btn--secondary">🚀 Launch 2D Map Dashboard</button>
+    </div>
+  </div>
+
+  <!-- ============ CONTROLS HINT (top-right, below welcome panel) ============ -->
+  <div id="controls-hint" class="controls-hint">
+    <span>🎮 <strong>WASD</strong> to move · <strong>Drag</strong> to orbit · <strong>Scroll</strong> to zoom</span>
+  </div>
+
+  <!-- ============ LIVE COMMUNITY MEGAPHONE ============ -->
+  <div id="community-ticker-container">
+    <span class="ticker-label">📢 LIVE</span>
+    <span id="ticker-text"></span>
+  </div>
+  <script>
+  (function () {
+    var msgs = [
+      '🚨 Ali reported Heavy Traffic near Puchong Toll',
+      '☀️ Sarah is enjoying the clear skies in Cyberjaya',
+      '🌊 Flood warning cleared near Putrajaya Central',
+      '💡 Danial suggested adding more EV charging stations in Alamanda',
+      '🌧️ Farah reported heavy rain near IOI City Mall — drive safe!',
+      '🚗 Hafiz spotted roadwork near Persiaran APEC',
+      '✨ Liyana shared: Air quality is excellent today in Putrajaya!',
+      '🌬️ Amir reported strong winds at Cyberjaya Lake Gardens',
+      '🚧 Road closure alert near Alamanda Putrajaya — use alt route',
+      '🌳 Siti proposed a new community garden at Precinct 15',
+    ];
+    var idx = 0;
+    var el  = document.getElementById('ticker-text');
+
+    function show() {
+      if (!el) return;
+      el.classList.remove('ticker-visible');
+      setTimeout(function () {
+        el.textContent = msgs[idx % msgs.length];
+        el.classList.add('ticker-visible');
+        idx++;
+      }, 500);
+    }
+
+    window.pushTickerMessage = function (msg) {
+      msgs.unshift(msg);
+      idx = 0;
+      show();
+    };
+
+    show();
+    setInterval(show, 5000);
+  })();
+  </script>
+
+  <!-- ============ WEATHER ADVICE TOAST (top-center, hidden) ============ -->
+  <div id="weather-toast" class="weather-toast" aria-live="polite">
+    <span id="weather-toast-icon" class="weather-toast__icon"></span>
+    <span id="weather-toast-msg" class="weather-toast__msg"></span>
+  </div>
+
+  <!-- ============ AI SMART ROUTE PLANNER (floats on map, top-left) ============ -->
+  <!-- Standalone toggle for 2D map view (camera panel is hidden on 2D) -->
+  <button id="rp-toggle-btn-2d" class="btn-rp-toggle btn-rp-toggle--2d" aria-label="AI Smart Route Planner">
+    <span class="btn-rp-toggle__icon">🧠</span> AI Route
+  </button>
+
+  <div id="route-planner-panel">
+    <h3 class="rp-title">🧠 AI Smart Route</h3>
+
+    <label class="rp-label" for="rp-start">Start Location</label>
+    <input id="rp-start" class="rp-input" type="text" value="Multimedia University (MMU)" />
+
+    <label class="rp-label" for="rp-dest">Destination</label>
+    <input id="rp-dest" class="rp-input" type="text" value="DPULZE Shopping Centre" />
+
+    <div class="rp-modes">
+      <button id="rp-drive-btn" class="rp-mode-btn" title="Drive">🚗 Drive</button>
+      <button id="rp-transit-btn" class="rp-mode-btn" title="Transit">🚌 Transit</button>
+      <button id="rp-walk-btn" class="rp-mode-btn" title="Walk">🚶 Walk</button>
+    </div>
+
+    <div id="route-results"></div>
+  </div>
+
+  <!-- ============ 2D LEAFLET MAP (hidden by default) ============ -->
+  <div id="nadi-map"></div>
+
+  <!-- ============ MAP TOGGLE BUTTON (bottom-right) ============ -->
+  <button id="btn-map-toggle" class="btn-map-toggle" aria-label="Toggle 2D Map">
+    <span class="map-icon">🗺️</span> 2D Map
+  </button>
+
+  <!-- ============ HEATMAP TOGGLE BUTTON (floats on map) ============ -->
+  <button id="toggle-heatmap-btn" class="btn-heatmap-toggle" aria-label="Toggle Heatmap">
+    🔥 Toggle Heatmap
+  </button>
+
+  <!-- ============ FULL-SCREEN 3D SCENE CONTAINER ============ -->
+  <div id="scene-container">
+    <!-- 3D canvas — controlled by player.js via @splinetool/runtime -->
+    <canvas id="canvas3d"></canvas>
+  </div>
+
+  <!-- ============ CAMERA-SWITCH PANEL (top-left) ============ -->
+  <div class="camera-panel" aria-label="Camera views">
+    <span class="camera-panel__label">View</span>
+    <button class="btn-cam active" data-cam="default">
+      <span class="cam-icon" aria-hidden="true">🏙️</span> City Overview
+    </button>
+    <button class="btn-cam" data-cam="birds-eye">
+      <span class="cam-icon" aria-hidden="true">🦅</span> Bird's Eye
+    </button>
+    <button class="btn-cam" data-cam="street">
+      <span class="cam-icon" aria-hidden="true">🚶</span> Street Level
+    </button>
+    <!-- AI Route Planner toggle -->
+    <button id="rp-toggle-btn" class="btn-rp-toggle" aria-label="AI Smart Route Planner">
+      <span class="btn-rp-toggle__icon">🧠</span> AI Route
+    </button>
+  </div>
+
+  <!-- ============ USER PROFILE CARD (top-right) ============ -->
+  <div id="user-profile-card">
+    <img src="mr-burger.png" alt="Mr. Burger" class="upc-avatar" />
+    <div class="upc-info">
+      <span class="upc-name">Mr. Burger</span>
+      <span class="upc-location">Puchong, Selangor</span>
+    </div>
+  </div>
+
+  <!-- ============ BOTTOM NAV BAR (sleek horizontal dock) ============ -->
+  <nav id="bottom-nav" class="bottom-nav" aria-label="City actions">
+    <div class="bottom-nav__items">
+      <div class="nav-category">
+        <button id="nav-report-btn" class="nav-btn nav-btn--report" aria-haspopup="true">
+          <span class="nav-btn__icon">🚨</span>
+          <span class="nav-btn__label">Report</span>
+        </button>
+        <div id="report-submenu" class="nav-submenu" style="display:none;">
+          <button id="report-flood-btn" class="nav-sub-btn nav-sub-btn--flood" data-action="flood">
+            <span class="nav-sub-icon">🌊</span> Flash Flood
+          </button>
+          <button id="report-traffic-btn" class="nav-sub-btn nav-sub-btn--traffic" data-action="traffic">
+            <span class="nav-sub-icon">🚗</span> Traffic Congestion
+          </button>
+        </div>
+      </div>
+
+      <div class="nav-category">
+        <button id="nav-weather-btn" class="nav-btn nav-btn--weather" aria-haspopup="true">
+          <span class="nav-btn__icon">⛅</span>
+          <span class="nav-btn__label">Weather</span>
+        </button>
+        <div id="weather-submenu" class="nav-submenu" style="display:none;">
+          <button id="weather-sunny-btn" class="nav-sub-btn nav-sub-btn--sunny" data-weather="sunny">
+            <span class="nav-sub-icon">☀️</span> Sunny
+          </button>
+          <button id="weather-clear-btn" class="nav-sub-btn nav-sub-btn--clear" data-weather="clear">
+            <span class="nav-sub-icon">✨</span> Clear
+          </button>
+          <button id="weather-cloudy-btn" class="nav-sub-btn nav-sub-btn--cloudy" data-weather="cloudy">
+            <span class="nav-sub-icon">☁️</span> Cloudy
+          </button>
+          <button id="weather-windy-btn" class="nav-sub-btn nav-sub-btn--windy" data-weather="windy">
+            <span class="nav-sub-icon">🌬️</span> Windy
+          </button>
+          <button id="weather-rain-btn" class="nav-sub-btn nav-sub-btn--rain" data-weather="rain">
+            <span class="nav-sub-icon">🌧️</span> Heavy Rain
+          </button>
+          <button id="weather-storm-btn" class="nav-sub-btn nav-sub-btn--storm" data-weather="storm">
+            <span class="nav-sub-icon">⛈️</span> Storm
+          </button>
+        </div>
+      </div>
+
+      <div class="nav-category">
+        <button id="nav-community-btn" class="nav-btn nav-btn--community" aria-haspopup="true">
+          <span class="nav-btn__icon">🤝</span>
+          <span class="nav-btn__label">Community</span>
+        </button>
+        <div id="community-submenu" class="nav-submenu" style="display:none;">
+          <button id="carpool-btn" class="nav-sub-btn nav-sub-btn--carpool">
+            <span class="nav-sub-icon">🚗</span> Carpool
+          </button>
+          <button id="rate-facilities-btn" class="nav-sub-btn nav-sub-btn--rate">
+            <span class="nav-sub-icon">⭐</span> Rate Facilities
+          </button>
+          <button id="transport-btn" class="nav-sub-btn nav-sub-btn--transport">
+            <span class="nav-sub-icon">🚌</span> Public Transport
+          </button>
+        </div>
+      </div>
+
+      <div class="nav-category">
+        <button id="report-idea-btn" class="nav-btn nav-btn--idea" data-action="idea">
+          <span class="nav-btn__icon">💡</span>
+          <span class="nav-btn__label">Suggest Idea</span>
+        </button>
+      </div>
+
+      <div class="nav-category">
+        <button id="city-watch-btn" class="nav-btn nav-btn--watch">
+          <span class="nav-btn__icon">👀</span>
+          <span class="nav-btn__label">City Watch</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============ SUGGESTION MODAL (hidden by default) ============ -->
+  <div id="suggestion-modal" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+      <h2 class="modal-box__title">💡 Suggest an Idea</h2>
+      <p class="modal-box__desc">Share your vision for a smarter city. Your ideas help shape Nadi Kota!</p>
+      <textarea id="suggestion-text" class="modal-box__textarea" rows="5" placeholder="e.g. Add a cycling lane along Jalan Cyberjaya..."></textarea>
+      <div class="modal-box__actions">
+        <button id="suggestion-cancel-btn" class="modal-btn modal-btn--cancel">Cancel</button>
+        <button id="suggestion-submit-btn" class="modal-btn modal-btn--submit">✨ Submit Idea</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CARPOOL MODAL (hidden by default) ============ -->
+  <div id="carpool-modal" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+      <h2 class="modal-box__title">🚗 Community Carpool</h2>
+      <p class="modal-box__desc">Share your ride with fellow citizens! Reduce traffic congestion and save the environment together.</p>
+
+      <!-- Role selector -->
+      <label class="carpool-label" for="carpool-role">I am…</label>
+      <select id="carpool-role" class="carpool-select">
+        <option value="Offering a Ride">🚙 Offering a Ride</option>
+        <option value="Need a Ride">🙋 Need a Ride</option>
+      </select>
+
+      <!-- Destination input -->
+      <label class="carpool-label" for="carpool-destination">Destination</label>
+      <input id="carpool-destination" class="carpool-input" type="text" placeholder="e.g. IOI Mall Puchong" />
+
+      <div class="modal-box__actions">
+        <button id="carpool-cancel-btn" class="modal-btn modal-btn--cancel">Cancel</button>
+        <button id="carpool-submit-btn" class="modal-btn modal-btn--submit">🚙 Broadcast Route</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ RATE FACILITY MODAL (hidden by default) ============ -->
+  <div id="rate-facility-modal" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+      <h2 class="modal-box__title">⭐ Rate Local Facility</h2>
+      <p class="modal-box__desc">Help your city improve! Rate public facilities so the council knows what needs upgrading.</p>
+
+      <!-- Facility selector -->
+      <label class="carpool-label" for="rate-facility-select">Facility</label>
+      <select id="rate-facility-select" class="carpool-select">
+        <option value="Multimedia University (MMU)">🏫 Multimedia University (MMU)</option>
+        <option value="Dpulze Shopping Centre">🛍️ Dpulze Shopping Centre</option>
+        <option value="Cyberjaya Hospital">🏥 Cyberjaya Hospital</option>
+        <option value="Taman Tasik Cyberjaya">🌳 Taman Tasik Cyberjaya</option>
+        <option value="Putrajaya Sentral">🚉 Putrajaya Sentral</option>
+        <option value="IOI Mall Puchong">🛍️ IOI Mall Puchong</option>
+        <option value="Masjid Putra, Putrajaya">🕌 Masjid Putra, Putrajaya</option>
+        <option value="Tamarind Square, Cyberjaya">🏢 Tamarind Square, Cyberjaya</option>
+      </select>
+
+      <!-- Star rating selector -->
+      <label class="carpool-label" for="rate-facility-stars">Rating</label>
+      <select id="rate-facility-stars" class="carpool-select">
+        <option value="5">⭐⭐⭐⭐⭐  5 Stars — Excellent!</option>
+        <option value="4">⭐⭐⭐⭐  4 Stars — Great</option>
+        <option value="3">⭐⭐⭐  3 Stars — Average</option>
+        <option value="2">⭐⭐  2 Stars — Below Average</option>
+        <option value="1">⭐  1 Star — Poor</option>
+      </select>
+
+      <!-- Review comment -->
+      <label class="carpool-label" for="rate-facility-comment">Your Review</label>
+      <textarea id="rate-facility-comment" class="modal-box__textarea" rows="3" placeholder="e.g. Great service, clean facilities!"></textarea>
+
+      <div class="modal-box__actions">
+        <button id="rate-facility-cancel-btn" class="modal-btn modal-btn--cancel">Cancel</button>
+        <button id="rate-facility-submit-btn" class="modal-btn modal-btn--submit">⭐ Submit Review</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ TRANSPORT MODAL (hidden by default) ============ -->
+  <div id="transport-modal" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+      <h2 class="modal-box__title">🚌 Live Transit Arrivals</h2>
+      <p class="modal-box__desc">Check real-time arrival estimates for local transit hubs. Select a stop to see the next bus and its route!</p>
+
+      <!-- Transit hub selector -->
+      <label class="carpool-label" for="transport-hub-select">Select Transit Hub</label>
+      <select id="transport-hub-select" class="carpool-select">
+        <option value="MRT Cyberjaya Utara">🚉 MRT Cyberjaya Utara — T504, T521</option>
+        <option value="MRT Cyberjaya City Centre">🚉 MRT Cyberjaya City Centre — T504, T505</option>
+        <option value="Putrajaya Sentral">🚂 Putrajaya Sentral — T505, T530, Nadi Putra</option>
+        <option value="MMU Cyberjaya Bus Stop">🚌 MMU Cyberjaya Bus Stop — T504, T505</option>
+        <option value="DPULZE Transit Hub">🚏 DPULZE Transit Hub — T521, T530</option>
+      </select>
+
+      <!-- Bus info hint -->
+      <div class="transport-info">
+        <span class="transport-info__badge transport-info__badge--t504">T504</span>
+        <span class="transport-info__badge transport-info__badge--t505">T505</span>
+        <span class="transport-info__badge transport-info__badge--t521">T521</span>
+        <span class="transport-info__badge transport-info__badge--t530">T530</span>
+        <span class="transport-info__text">Tap “Check Arrivals” to see the next bus, ETA &amp; route on the map.</span>
+      </div>
+
+      <div class="modal-box__actions">
+        <button id="transport-cancel-btn" class="modal-btn modal-btn--cancel">Cancel</button>
+        <button id="transport-submit-btn" class="modal-btn modal-btn--submit">🚊 Check Arrivals</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ TRAFFIC CONGESTION MODAL (hidden by default) ============ -->
+  <div id="traffic-modal" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+      <h2 class="modal-box__title">🚗 Report Traffic Congestion</h2>
+      <p class="modal-box__desc">Spotted a traffic jam? Help fellow commuters by reporting congestion details.</p>
+
+      <!-- Report textarea -->
+      <textarea id="traffic-text" class="modal-box__textarea" rows="4" placeholder="Provide details on the congestion..."></textarea>
+
+      <!-- Quick Tags -->
+      <div class="quick-tags">
+        <span class="quick-tags__title quick-tags__title--fix">🏷️ Quick Tags</span>
+        <div class="quick-tags__row">
+          <button type="button" class="qtag qtag--traffic" data-tag="Road Block">🚧 Road Block</button>
+          <button type="button" class="qtag qtag--traffic" data-tag="Construction Ahead">🏗️ Construction Ahead</button>
+          <button type="button" class="qtag qtag--traffic" data-tag="Car Accident">💥 Car Accident</button>
+          <button type="button" class="qtag qtag--traffic" data-tag="Weather-Related">🌧️ Weather-Related</button>
+        </div>
+      </div>
+
+      <div class="modal-box__actions">
+        <button id="traffic-cancel-btn" class="modal-btn modal-btn--cancel">Cancel</button>
+        <button id="traffic-submit-btn" class="modal-btn modal-btn--submit">📡 Broadcast Alert</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CITY WATCH MODAL (hidden by default) ============ -->
+  <div id="city-watch-modal" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+      <h2 class="modal-box__title">👀 City Report</h2>
+      <p class="modal-box__desc">Spot something that needs fixing? Or something the city got right? Tell us!</p>
+
+      <!-- Report textarea -->
+      <textarea id="city-watch-text" class="modal-box__textarea" rows="4" placeholder="Describe the issue or praise..."></textarea>
+
+      <!-- Quick Tags: Needs Fixing -->
+      <div class="quick-tags">
+        <span class="quick-tags__title quick-tags__title--fix">🚧 Needs Fixing</span>
+        <div class="quick-tags__row">
+          <button type="button" class="qtag qtag--fix" data-tag="Broken Light">🚦 Broken Light</button>
+          <button type="button" class="qtag qtag--fix" data-tag="Pothole">🕳️ Pothole</button>
+          <button type="button" class="qtag qtag--fix" data-tag="Trash Overflow">🗑️ Trash Overflow</button>
+        </div>
+      </div>
+
+      <!-- Quick Tags: City Praise -->
+      <div class="quick-tags">
+        <span class="quick-tags__title quick-tags__title--praise">💖 City Praise</span>
+        <div class="quick-tags__row">
+          <button type="button" class="qtag qtag--praise" data-tag="Pedestrian Friendly">🚶 Pedestrian Friendly</button>
+          <button type="button" class="qtag qtag--praise" data-tag="Beautiful Park">🌳 Beautiful Park</button>
+        </div>
+      </div>
+
+      <div class="modal-box__actions">
+        <button id="city-watch-cancel-btn" class="modal-btn modal-btn--cancel">Cancel</button>
+        <button id="city-watch-submit-btn" class="modal-btn modal-btn--submit">👀 Submit Report</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== JAVASCRIPT ======================== -->
+  <script type="module">
+    // ═══════════════════════════════════════════════════════════════
+    //  BACKEND CONFIG
+    // ═══════════════════════════════════════════════════════════════
+    const API_BASE = 'http://localhost:5000';
+
+    // ═══════════════════════════════════════════════════════════════
+    //  TOAST NOTIFICATION
+    // ═══════════════════════════════════════════════════════════════
+    /**
+     * showToast()
+     * Creates a toast notification that slides in from the top-right,
+     * stays visible for 3 seconds, then fades out and removes itself.
+     * @param {string} message - The text to display inside the toast.
+     */
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.innerHTML = `<span class="toast__icon" aria-hidden="true">📡</span> ${message}`;
+      document.body.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add('toast--hide');
+        toast.addEventListener('animationend', () => toast.remove());
+      }, 3000);
+    }
+
+    // Expose globally so player.js and other modules can use it
+    window.showToast = showToast;
+
+    // ═══════════════════════════════════════════════════════════════
+    //  REPORT BUTTONS → POST to Flask /add_alert
+    // ═══════════════════════════════════════════════════════════════
+    document.querySelectorAll('.nav-sub-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const alertType = btn.dataset.action; // 'flood' or 'traffic'
+
+        // Show immediate UI feedback
+        showToast('Alert broadcasted to the community network!');
+
+        // Send the alert to the Flask backend
+        try {
+          const res = await fetch(`${API_BASE}/add_alert`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type: alertType })
+          });
+          const data = await res.json();
+          console.log('[Nadi Kota] Alert saved:', data);
+        } catch (err) {
+          console.warn('[Nadi Kota] Backend offline — alert not saved.', err);
+        }
+      });
+    });
+
+    // ═══════════════════════════════════════════════════════════════
+    //  SUGGESTION MODAL — "Suggest Idea" button opens a text box
+    // ═══════════════════════════════════════════════════════════════
+    const suggestionModal    = document.getElementById('suggestion-modal');
+    const suggestionText     = document.getElementById('suggestion-text');
+    const suggestionSubmit   = document.getElementById('suggestion-submit-btn');
+    const suggestionCancel   = document.getElementById('suggestion-cancel-btn');
+    const suggestIdeaBtn     = document.getElementById('report-idea-btn');
+
+    function openSuggestionModal() {
+      suggestionModal.style.display = 'flex';
+      requestAnimationFrame(() => suggestionModal.classList.add('modal--visible'));
+      suggestionText.focus();
+    }
+
+    function closeSuggestionModal() {
+      suggestionModal.classList.remove('modal--visible');
+      setTimeout(() => { suggestionModal.style.display = 'none'; }, 350);
+    }
+
+    suggestIdeaBtn.addEventListener('click', openSuggestionModal);
+    suggestionCancel.addEventListener('click', closeSuggestionModal);
+
+    // Close when clicking the dark backdrop
+    suggestionModal.addEventListener('click', (e) => {
+      if (e.target === suggestionModal) closeSuggestionModal();
+    });
+
+    // Close on Escape key
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && suggestionModal.style.display === 'flex') closeSuggestionModal();
+    });
+
+    suggestionSubmit.addEventListener('click', async () => {
+      const ideaText = suggestionText.value.trim();
+      if (!ideaText) { suggestionText.focus(); return; }
+
+      // Send to backend
+      try {
+        await fetch(`${API_BASE}/add_alert`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'idea', message: ideaText })
+        });
+      } catch (_) { /* offline */ }
+
+      suggestionText.value = '';
+      closeSuggestionModal();
+      showToast('💡 Your idea has been shared with the community!');
+
+      // Drop an idea pin on the Leaflet map (if map module loaded)
+      if (window.NadiMap && window.NadiMap.dropIncident) {
+        window.NadiMap.dropIncident('idea');
+      }
+    });
+  </script>
+
+  <!-- Player & camera controller (ES module — separate file) -->
+  <script type="module" src="player.js"></script>
+
+  <!-- Leaflet JS + Map logic (standard scripts, loaded after DOM) -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Leaflet.heat plugin for density heatmap -->
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+  <script src="mockdata.js"></script>
+  <script src="map.js"></script>
+  <script src="routeplanner.js"></script>
+
+  <!-- Hide loading screen once 3D scene is fully ready -->
+  <script>
+    (function () {
+      var loader = document.getElementById('loading-screen');
+      var hint   = document.getElementById('controls-hint');
+      if (!loader) return;
+
+      function dismissLoader() {
+        loader.classList.add('loading--fade');
+        setTimeout(function () { loader.style.display = 'none'; }, 600);
+
+        // Show controls hint after loader fades
+        if (hint) {
+          setTimeout(function () { hint.classList.add('hint--visible'); }, 800);
+          // Auto-fade the hint after 8 seconds
+          setTimeout(function () { hint.classList.add('hint--fade'); }, 9000);
+          setTimeout(function () { hint.style.display = 'none'; }, 9600);
+        }
+      }
+
+      // Listen for the Spline scene ready event (fired by player.js)
+      window.addEventListener('nadi-player-ready', dismissLoader, { once: true });
+
+      // Safety fallback: if the event never fires (e.g. scene error), hide after 15s
+      setTimeout(function () {
+        if (loader.style.display !== 'none') dismissLoader();
+      }, 15000);
+    })();
+  </script>
+</body>
+</html>

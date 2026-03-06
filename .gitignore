@@ -1,0 +1,12 @@
+# Virtual environment
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# SQLite database (re-created on first run)
+city_alerts.db
+
+# ngrok binary
+ngrok-bin/

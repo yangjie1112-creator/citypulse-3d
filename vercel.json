@@ -1,0 +1,16 @@
+{
+  "builds": [
+    { "src": "app.py", "use": "@vercel/python" },
+    { "src": "index.html", "use": "@vercel/static" },
+    { "src": "*.js",       "use": "@vercel/static" },
+    { "src": "*.css",      "use": "@vercel/static" }
+  ],
+  "routes": [
+    { "src": "/add_alert",       "dest": "app.py" },
+    { "src": "/alerts",          "dest": "app.py" },
+    { "src": "/update_position", "dest": "app.py" },
+    { "src": "/positions",       "dest": "app.py" },
+    { "src": "/(.*\\.(js|css))$", "dest": "/$1" },
+    { "src": "/(.*)",            "dest": "index.html" }
+  ]
+}
